@@ -162,10 +162,10 @@ if(!x){jb.innerHTML='<p>Ready for a manual scan.</p>';bs.forEach(b=>b.disabled=!
 bs.forEach(b=>b.disabled=['running','enumerating','queued'].includes(x.status)||!s.ok);const f=x.detections||[],e=x.error_samples||[];
 jb.innerHTML='<div><span class="pill">Status '+esc(x.status)+'</span><span class="pill">Files '+x.files_scanned+(x.files_total?' / '+x.files_total:'')+'</span><span class="pill">Skipped '+x.skipped_large+'</span><span class="pill '+(f.length?'found':'')+'">Detections '+f.length+'</span><span class="pill">Errors '+x.errors+'</span></div>'
 +(x.last_path?'<div class="path">Last: '+esc(x.last_path)+'</div>':'')+(['queued','enumerating','running'].includes(x.status)?'<p>'+(x.status==='enumerating'?'Enumerating host files …':'Scan running …')+'</p>':'')
-+(x.error?'<p class="found">Fehler: '+esc(x.error)+'</p>':'')
++(x.error?'<p class="found">Error: '+esc(x.error)+'</p>':'')
 +(f.length?'<h3 class="found">Threat detections</h3><ul>'+f.map(a=>'<li class="path">'+esc(a.path)+' — '+esc(a.result)+'</li>').join('')+'</ul>':(x.status==='finished'?'<p>No detections in the files that were successfully scanned.</p>':''))
 +(e.length?'<details><summary>Error examples</summary><ul>'+e.map(a=>'<li class="path">'+esc(a.path)+' — '+esc(a.result)+'</li>').join('')+'</ul></details>':'')
-}catch(e){st.textContent='API nicht erreichbar.'}}
+}catch(e){st.textContent='API unavailable.'}}
 bs.forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target:b.dataset.key})});if(!r.ok){const x=await r.json();alert(x.error)}}finally{refresh()}});
 refresh();setInterval(refresh,3000);
 </script></main></html>"""
