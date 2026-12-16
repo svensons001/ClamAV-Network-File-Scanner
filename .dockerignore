@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+!.env.example
+ssh/
+__pycache__/
+*.py[cod]
+*.log
+logs/
+scan-results/
+clamav-db/
