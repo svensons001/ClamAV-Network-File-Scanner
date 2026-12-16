@@ -1,0 +1,78 @@
+services:
+  clamav:
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    volumes:
+      - clamav-db:/var/lib/clamav
+    networks:
+      - scanner-internal
+      - scanner-egress
+    healthcheck:
+      test: ["CMD-SHELL", "clamdscan --ping 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 2m
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      clamav:
+        condition: service_healthy
+    environment:
+      CLAMD_HOST: clamav
+      CLAMD_PORT: "3310"
+      BASIC_AUTH_USER: ${BASIC_AUTH_USER:?Set BASIC_AUTH_USER in .env}
+      BASIC_AUTH_PASSWORD: ${BASIC_AUTH_PASSWORD:?Set BASIC_AUTH_PASSWORD in .env}
+      NAS_A_LABEL: ${NAS_A_LABEL:-NAS share A}
+      NAS_B_LABEL: ${NAS_B_LABEL:-NAS share B}
+      PVE_A_LABEL: ${PVE_A_LABEL:-PVE host A}
+      PVE_A_HOST: ${PVE_A_HOST:-}
+      PVE_A_USER: ${PVE_A_USER:-root}
+      PVE_B_LABEL: ${PVE_B_LABEL:-PVE host B}
+      PVE_B_HOST: ${PVE_B_HOST:-}
+      PVE_B_USER: ${PVE_B_USER:-root}
+    ports:
+      - "${SCANNER_BIND_ADDRESS:-127.0.0.1}:${SCANNER_PORT:-8089}:8080"
+    volumes:
+      - type: bind
+        source: ${NAS_A_PATH:?Set NAS_A_PATH in .env}
+        target: /scan/nas-a
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${NAS_B_PATH:?Set NAS_B_PATH in .env}
+        target: /scan/nas-b
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./ssh
+        target: /run/ssh
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid,nodev
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks:
+      - scanner-internal
+      - scanner-egress
+
+volumes:
+  clamav-db:
+
+networks:
+  scanner-internal:
+    internal: true
+  scanner-egress:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${SCANNER_EGRESS_SUBNET:-172.31.255.0/29}
