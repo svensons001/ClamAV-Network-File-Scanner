@@ -66,7 +66,7 @@ Do not reuse an unrestricted administrator key. The helper reads host files and 
 
 ## License and third-party components
 
-The original project files in this repository are licensed under the MIT License; see [LICENSE](LICENSE). ClamAV, Docker images, Python, and other third-party components remain under their respective licenses. This repository does not relicense those components.
+The original project files in this repository are licensed under the PolyForm Noncommercial License 1.0.0; see [LICENSE](LICENSE). ClamAV, Docker images, Python, and other third-party components remain under their respective licenses. This repository does not relicense those components.
 
 ## Project
 
